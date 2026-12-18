@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}招领大厅 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">招领大厅</h1>
+    <p class="page-sub">失物与拾获信息，认领后线下交接。</p>
+  </div>
+  {% if current_user %}
+    <a class="btn btn-primary" href="/lost/publish/">发布招领</a>
+  {% else %}
+    <a class="btn btn-primary" href="/login/">登录后发布</a>
+  {% endif %}
+</div>
+
+<form class="filter-bar" method="get" action="/lost/">
+  <div class="field">
+    <label>类型</label>
+    <select name="type">
+      <option value="">全部</option>
+      <option value="1" {% if type == "1" %}selected{% endif %}>失物</option>
+      <option value="2" {% if type == "2" %}selected{% endif %}>拾获</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>校区</label>
+    <select name="campus">
+      <option value="">全部校区</option>
+      {% for c in campus_list %}
+        <option value="{{ c.name }}" {% if campus == c.name %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label>关键词</label>
+    <input type="text" name="kw" value="{{ kw }}" placeholder="标题 / 描述 / 地点">
+  </div>
+  <button type="submit" class="btn btn-secondary btn-sm">筛选</button>
+</form>
+
+{% if items %}
+  <div class="card-grid">
+    {% for item in items %}
+      <div class="card">
+        <div class="card-media">
+          {% if item.images.first %}
+          <img src="{{ item.images.first.image.url }}" alt="{{ item.title }}">
+          {% else %}
+          <span class="card-media-icon">{% if item.item_type == 1 %}🕳️{% else %}🎁{% endif %}</span>
+          {% endif %}
+        </div>
+        <div class="card-title">
+          <a href="/lost/{{ item.id }}/">{{ item.title }}</a>
+          <span class="badge {{ item.status|badge_class:'lost' }}">{{ item.status|badge_label:'lost' }}</span>
+        </div>
+        <div class="card-desc">{{ item.desc }}</div>
+        <div class="card-meta">
+          <span class="tag">{{ item.category.name }}</span>
+          <span>📍 {{ item.campus.name }} · {{ item.place }}</span>
+          <span>🗓 {{ item.event_date|date:"Y-m-d" }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if num_pages > 1 %}
+  <div class="pagination">
+    {% for p in ranges %}
+      <a href="/lost/?type={{ type }}&campus={{ campus }}&kw={{ kw }}&page={{ p }}" class="{% if page_obj.number == p %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+  <div class="empty"><div class="title">暂无符合条件的招领信息</div>调整筛选条件，或发布第一条。</div>
+{% endif %}
+{% endblock %}

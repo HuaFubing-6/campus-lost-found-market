@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}招领详情 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+{% if not item %}
+  <div class="empty"><div class="title">该内容不存在或已下架</div>请返回列表浏览其他信息。</div>
+{% else %}
+<div class="detail-card">
+  <div class="detail-media">
+    {% if item.images.first %}
+    <img src="{{ item.images.first.image.url }}" alt="{{ item.title }}">
+    {% else %}
+    <span class="detail-media-icon">{% if item.item_type == 1 %}🕳️{% else %}🎁{% endif %}</span>
+    {% endif %}
+  </div>
+  <div class="detail-head">
+    <div>
+      <h1 class="page-title">{{ item.title }}</h1>
+      <p class="page-sub">{{ item.get_item_type_display }} · {{ item.category.name }} · {{ item.create_time|date:"Y-m-d H:i" }}</p>
+    </div>
+    <span class="badge {{ item.status|badge_class:'lost' }}">{{ item.status|badge_label:'lost' }}</span>
+  </div>
+
+  <div class="detail-desc">{{ item.desc }}</div>
+
+  <div class="detail-meta">
+    <div><b>校区：</b>{{ item.campus.name }}</div>
+    <div><b>具体地点：</b>{{ item.place }}</div>
+    <div><b>丢失/拾获日期：</b>{{ item.event_date|date:"Y-m-d" }}</div>
+    <div><b>联系方式：</b>{{ item.contact }}</div>
+    {% if item.reward %}<div><b>酬谢说明：</b>{{ item.reward }}</div>{% endif %}
+  </div>
+</div>
+
+{% if current_user and item.owner_id == current_user.id %}
+  <section class="section">
+    <h2 class="section-title">认领申请（{{ item.claims.count }}）</h2>
+    {% if item.claims %}
+      <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>认领人</th><th>说明 / 凭证</th><th>联系方式</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            {% for claim in item.claims %}
+            <tr>
+              <td>{{ claim.applicant.nickname }}</td>
+              <td>{{ claim.message }}</td>
+              <td>{{ claim.contact }}</td>
+              <td><span class="badge {{ claim.status|badge_class:'claim' }}">{{ claim.status|badge_label:'claim' }}</span></td>
+              <td>
+                {% if claim.status == 1 %}
+                  <form method="post" action="/lost/claim/{{ claim.id }}/review/" style="display:inline-flex;gap:6px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="decision" value="approved">
+                    <button type="submit" class="btn btn-primary btn-sm">通过</button>
+                  </form>
+                  <form method="post" action="/lost/claim/{{ claim.id }}/review/" style="display:inline-flex;gap:6px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="decision" value="rejected">
+                    <button type="submit" class="btn btn-secondary btn-sm">拒绝</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if item.status == 2 %}
+      <form method="post" action="/lost/{{ item.id }}/close/" style="margin-top:16px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">关闭条目</button>
+      </form>
+      {% endif %}
+    {% else %}
+      <div class="empty"><div class="title">暂无认领申请</div></div>
+    {% endif %}
+  </section>
+{% elif current_user %}
+  {% if item.status == 2 %}
+  <section class="section">
+    <div class="detail-card">
+      <h2 class="section-title">提交认领</h2>
+      <form method="post" action="/lost/{{ item.id }}/claim/">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>认领说明 / 凭证 <span class="req">*</span></label>
+            <textarea name="message" maxlength="300" required placeholder="描述物品特征、购买凭证等，便于发布人确认"></textarea>
+          </div>
+          <div class="form-field full">
+            <label>联系方式 <span class="req">*</span></label>
+            <input type="text" name="contact" maxlength="50" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">提交认领</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+{% else %}
+  <p class="page-sub"><a href="/login/">登录</a>后可认领该条目。</p>
+{% endif %}
+
+<section class="section">
+  <div class="detail-card">
+    <h2 class="section-title">流转记录</h2>
+    {% if logs %}
+    <ul class="timeline">
+      {% for log in logs %}
+      <li class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-body">
+          <div class="timeline-line">
+            <span class="timeline-action">{{ log.get_action_display }}</span>
+            <span class="timeline-meta">{{ log.operator.nickname|default:"系统" }} · {{ log.create_time|date:"Y-m-d H:i" }}</span>
+          </div>
+          {% if log.note %}<div class="timeline-note">{{ log.note }}</div>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty"><div class="title">暂无流转记录</div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="detail-card">
+    <h2 class="section-title">举报该内容</h2>
+    {% if current_user %}
+    <form method="post" action="/report/{{ 1 }}/{{ item.id }}/">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-field">
+          <label>举报类型 <span class="req">*</span></label>
+          <select name="report_type">
+            <option value="1">不实信息</option>
+            <option value="2">违规物品</option>
+            <option value="3">疑似诈骗</option>
+            <option value="4">其他</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>联系方式（可选）</label>
+          <input type="text" name="contact" maxlength="50">
+        </div>
+        <div class="form-field full">
+          <label>举报理由 <span class="req">*</span></label>
+          <textarea name="reason" maxlength="300" required></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-secondary">提交举报</button>
+      </div>
+    </form>
+    {% else %}
+      <p class="page-sub"><a href="/login/">登录</a>后可举报。</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block title %}注册 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1 class="page-title">注册账号</h1>
+  <p class="page-sub">测试阶段以昵称标识，无需实名与学号（Q-02）。</p>
+  {% if form.non_field_errors %}
+    <ul class="messages">
+      {% for e in form.non_field_errors %}<li class="error">{{ e }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post" action="/register/">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-field full">
+        <label>账号昵称 <span class="req">*</span></label>
+        <input type="text" name="nickname" maxlength="20" minlength="2" required value="{{ form.nickname.value|default:'' }}">
+        {% if form.nickname.errors %}<span class="field-error">{{ form.nickname.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field">
+        <label>密码 <span class="req">*</span></label>
+        <input type="password" name="password" minlength="6" required>
+        {% if form.password.errors %}<span class="field-error">{{ form.password.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field">
+        <label>确认密码 <span class="req">*</span></label>
+        <input type="password" name="confirm" required>
+        {% if form.confirm.errors %}<span class="field-error">{{ form.confirm.errors|join:"、" }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/login/">已有账号，去登录</a>
+      <button type="submit" class="btn btn-primary">注册并登录</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

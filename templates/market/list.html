@@ -1,0 +1,98 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}二手市场 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">二手市场</h1>
+    <p class="page-sub">校内闲置物品转让，价格筛选仅作用于商品。</p>
+  </div>
+  {% if current_user %}
+    <a class="btn btn-primary" href="/market/publish/">出售商品</a>
+  {% else %}
+    <a class="btn btn-primary" href="/login/">登录后发布</a>
+  {% endif %}
+</div>
+
+<form class="filter-bar" method="get" action="/market/">
+  <div class="field">
+    <label>校区</label>
+    <select name="campus">
+      <option value="">全部校区</option>
+      {% for c in campus_list %}
+        <option value="{{ c.name }}" {% if campus == c.name %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label>分类</label>
+    <select name="category">
+      <option value="">全部分类</option>
+      {% for c in category_list %}
+        <option value="{{ c.id }}" {% if category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label>成色</label>
+    <select name="condition">
+      <option value="">全部</option>
+      <option value="1" {% if condition == "1" %}selected{% endif %}>全新</option>
+      <option value="2" {% if condition == "2" %}selected{% endif %}>九成新</option>
+      <option value="3" {% if condition == "3" %}selected{% endif %}>七成新</option>
+      <option value="4" {% if condition == "4" %}selected{% endif %}>有使用痕迹</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>价格</label>
+    <input type="number" name="price_min" min="0" step="0.01" value="{{ price_min }}" placeholder="最低">
+    <span>—</span>
+    <input type="number" name="price_max" min="0" step="0.01" value="{{ price_max }}" placeholder="最高">
+  </div>
+  <div class="field">
+    <label>关键词</label>
+    <input type="text" name="kw" value="{{ kw }}" placeholder="标题 / 描述">
+  </div>
+  <button type="submit" class="btn btn-secondary btn-sm">筛选</button>
+</form>
+
+{% if goods %}
+  <div class="card-grid">
+    {% for item in goods %}
+      <div class="card">
+        <div class="card-media">
+          {% if item.images.first %}
+          <img src="{{ item.images.first.image.url }}" alt="{{ item.title }}">
+          {% else %}
+          <span class="card-media-icon">📦</span>
+          {% endif %}
+        </div>
+        <div class="card-title">
+          <a href="/market/{{ item.id }}/">{{ item.title }}</a>
+          <span class="badge {{ item.status|badge_class:'goods' }}">{{ item.status|badge_label:'goods' }}</span>
+        </div>
+        <div class="card-desc">{{ item.desc }}</div>
+        <div class="card-meta">
+          <span class="tag">{{ item.category.name }}</span>
+          <span>📍 {{ item.campus.name }}</span>
+          <span>{{ item.get_condition_display }}</span>
+        </div>
+        <div class="card-footer">
+          <span class="price">¥{{ item.price }}</span>
+          <span class="card-meta">{{ item.create_time|date:"Y-m-d" }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if num_pages > 1 %}
+  <div class="pagination">
+    {% for p in ranges %}
+      <a href="/market/?campus={{ campus }}&kw={{ kw }}&price_min={{ price_min }}&price_max={{ price_max }}&condition={{ condition }}&category={{ category }}&page={{ p }}" class="{% if page_obj.number == p %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+  <div class="empty"><div class="title">暂无符合条件的商品</div>调整筛选条件，或发布闲置。</div>
+{% endif %}
+{% endblock %}

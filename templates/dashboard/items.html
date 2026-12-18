@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}后台条目管理 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">后台条目管理</h1>
+    <p class="page-sub">抽检招领与商品，可下架违规内容或对发布人处罚。</p>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" action="/admin/items/">
+  <div class="field">
+    <label>关键词</label>
+    <input type="text" name="kw" value="{{ kw }}" placeholder="标题 / 描述">
+  </div>
+  <button type="submit" class="btn btn-secondary btn-sm">搜索</button>
+</form>
+
+<section class="section">
+  <h2 class="section-title">招领条目</h2>
+  {% if lost %}
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>标题</th><th>发布人</th><th>状态</th><th>地点</th><th>发布时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for item in lost %}
+          <tr>
+            <td><a href="/lost/{{ item.id }}/">{{ item.title }}</a></td>
+            <td>{{ item.owner.nickname }}</td>
+            <td><span class="badge {{ item.status|badge_class:'lost' }}">{{ item.status|badge_label:'lost' }}</span></td>
+            <td>{{ item.campus.name }} · {{ item.place }}</td>
+            <td>{{ item.create_time|date:"Y-m-d H:i" }}</td>
+            <td style="display:inline-flex;gap:6px;">
+              <form method="post" action="/admin/lost/{{ item.id }}/off/">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">下架</button>
+              </form>
+              <a class="btn btn-secondary btn-sm" href="/admin/users/{{ item.owner_id }}/penalty/">处罚</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><div class="title">暂无招领条目</div></div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2 class="section-title">二手商品</h2>
+  {% if goods %}
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>标题</th><th>卖家</th><th>价格</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for item in goods %}
+          <tr>
+            <td><a href="/market/{{ item.id }}/">{{ item.title }}</a></td>
+            <td>{{ item.owner.nickname }}</td>
+            <td>¥{{ item.price }}</td>
+            <td><span class="badge {{ item.status|badge_class:'goods' }}">{{ item.status|badge_label:'goods' }}</span></td>
+            <td>{{ item.create_time|date:"Y-m-d H:i" }}</td>
+            <td style="display:inline-flex;gap:6px;">
+              <form method="post" action="/admin/goods/{{ item.id }}/off/">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">下架</button>
+              </form>
+              <a class="btn btn-secondary btn-sm" href="/admin/users/{{ item.owner_id }}/penalty/">处罚</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><div class="title">暂无商品</div></div>
+  {% endif %}
+</section>
+{% endblock %}

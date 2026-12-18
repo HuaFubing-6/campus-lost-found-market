@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}数据看板 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">数据看板</h1>
+    <p class="page-sub">平台流转概览与待办事项，找回率 = 已认领 / 已发布（排除草稿，Q-08）。</p>
+  </div>
+  <form class="filter-bar" method="get" action="/dashboard/">
+    <div class="field">
+      <label>统计周期</label>
+      <select name="period">
+        <option value="all" {% if period == "all" %}selected{% endif %}>全部</option>
+        <option value="7" {% if period == "7" %}selected{% endif %}>近 7 天</option>
+        <option value="30" {% if period == "30" %}selected{% endif %}>近 30 天</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary btn-sm">刷新</button>
+  </form>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">在挂招领</div><div class="stat-value">{{ stats.lost_open }}</div></div>
+  <div class="stat-card"><div class="stat-label">已认领</div><div class="stat-value">{{ stats.lost_claimed }}</div></div>
+  <div class="stat-card"><div class="stat-label">找回率</div><div class="stat-value">{{ stats.recovery }}%</div></div>
+  <div class="stat-card"><div class="stat-label">在售商品</div><div class="stat-value">{{ stats.goods_on }}</div></div>
+  <div class="stat-card"><div class="stat-label">已成交</div><div class="stat-value">{{ stats.goods_deal }}</div></div>
+  <div class="stat-card"><div class="stat-label">成交订单数</div><div class="stat-value">{{ stats.deal_order_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">成交额（元）</div><div class="stat-value">{{ stats.deal_amount|default:"0.00" }}</div></div>
+  <div class="stat-card"><div class="stat-label">待确认订单</div><div class="stat-value">{{ stats.order_pending }}</div></div>
+  <div class="stat-card"><div class="stat-label">待确认认领</div><div class="stat-value">{{ stats.claim_pending }}</div></div>
+  <div class="stat-card"><div class="stat-label">待处理举报</div><div class="stat-value">{{ stats.report_pending }}</div></div>
+  <div class="stat-card"><div class="stat-label">注册用户</div><div class="stat-value">{{ stats.user_total }}</div></div>
+  <div class="stat-card"><div class="stat-label">受限用户</div><div class="stat-value">{{ stats.user_blocked }}</div></div>
+</div>
+
+<section class="section">
+  <div class="detail-card">
+    <h2 class="section-title">近 7 日发布趋势</h2>
+    {% if stats.trend_max %}
+    <div class="trend-chart">
+      {% for p in stats.trend %}
+      <div class="trend-col">
+        <div class="trend-bars">
+          <div class="trend-bar trend-lost" title="招领 {{ p.lost }}"
+               style="height:{{ p.lost_pct }}%"></div>
+          <div class="trend-bar trend-goods" title="商品 {{ p.goods }}"
+               style="height:{{ p.goods_pct }}%"></div>
+        </div>
+        <div class="trend-date">{{ p.date }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="trend-legend">
+      <span><i class="trend-dot trend-lost"></i>招领</span>
+      <span><i class="trend-dot trend-goods"></i>商品</span>
+    </div>
+    {% else %}
+    <div class="empty"><div class="title">暂无发布数据</div>当前周期内还没有招领或商品记录。</div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="nav-actions">
+  <a class="btn btn-secondary" href="/admin/items/">后台条目管理</a>
+  <a class="btn btn-secondary" href="/admin/reports/">举报审核</a>
+</div>
+{% endblock %}

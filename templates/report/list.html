@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}举报审核 · 后台管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">举报审核</h1>
+    <p class="page-sub">受理举报并核实，成立后联动下架被举报内容。</p>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" action="/admin/reports/">
+  <div class="field">
+    <label>状态</label>
+    <select name="status">
+      <option value="">全部</option>
+      <option value="1" {% if status == "1" %}selected{% endif %}>待处理</option>
+      <option value="2" {% if status == "2" %}selected{% endif %}>审核中</option>
+      <option value="3" {% if status == "3" %}selected{% endif %}>成立</option>
+      <option value="4" {% if status == "4" %}selected{% endif %}>不成立</option>
+      <option value="5" {% if status == "5" %}selected{% endif %}>已处置</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-secondary btn-sm">筛选</button>
+</form>
+
+{% if reports %}
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th>被举报对象</th><th>举报人</th><th>类型</th><th>理由</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td>
+            {% if r.target_type == 1 %}<a href="/lost/{{ r.target_id }}/">招领 #{{ r.target_id }}</a>
+            {% else %}<a href="/market/{{ r.target_id }}/">商品 #{{ r.target_id }}</a>{% endif %}
+          </td>
+          <td>{{ r.reporter.nickname }}</td>
+          <td>{{ r.get_report_type_display }}</td>
+          <td>{{ r.reason }}</td>
+          <td><span class="badge {{ r.status|badge_class:'report' }}">{{ r.status|badge_label:'report' }}</span></td>
+          <td>{{ r.create_time|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if r.status == 1 %}
+              <form method="post" action="/admin/reports/{{ r.id }}/review/">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary btn-sm">受理</button>
+              </form>
+            {% elif r.status == 2 %}
+              <form method="post" action="/admin/reports/{{ r.id }}/handle/" style="display:flex;flex-direction:column;gap:6px;">
+                {% csrf_token %}
+                <input type="text" name="note" maxlength="200" placeholder="处理备注">
+                <select name="penalty_level" title="处罚发布者" style="height:28px;font-size:13px;border:1px solid var(--border);border-radius:6px;">
+                  <option value="">不处罚发布者</option>
+                  <option value="1">警告发布者</option>
+                  <option value="2">临时封禁发布者</option>
+                  <option value="3">永久封禁发布者</option>
+                </select>
+                <span style="display:inline-flex;gap:6px;">
+                  <button type="submit" name="outcome" value="upheld" class="btn btn-danger btn-sm">成立并下架</button>
+                  <button type="submit" name="outcome" value="rejected" class="btn btn-secondary btn-sm">不成立</button>
+                </span>
+              </form>
+            {% else %}
+              <span class="card-meta">{{ r.handle_note|default:"—" }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><div class="title">暂无举报记录</div></div>
+{% endif %}
+{% endblock %}

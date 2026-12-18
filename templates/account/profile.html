@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}个人中心 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">个人中心</h1>
+    <p class="page-sub">{{ current_user.nickname }} 的发布、认领与订单记录</p>
+  </div>
+  <div class="nav-actions">
+    <a class="btn btn-secondary" href="/lost/publish/">发布招领</a>
+    <a class="btn btn-primary" href="/market/publish/">出售商品</a>
+  </div>
+</div>
+
+<section class="section">
+  <h2 class="section-title">我发布的招领</h2>
+  {% if my_lost %}
+    <div class="card-grid">
+      {% for item in my_lost %}
+        <div class="card">
+          <div class="card-title">
+            <a href="/lost/{{ item.id }}/">{{ item.title }}</a>
+            <span class="badge {{ item.status|badge_class:'lost' }}">{{ item.status|badge_label:'lost' }}</span>
+          </div>
+          <div class="card-desc">{{ item.desc }}</div>
+          <div class="card-meta"><span>{{ item.campus.name }} · {{ item.place }}</span><span>{{ item.create_time|date:"Y-m-d" }}</span></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><div class="title">暂无招领记录</div>发布后将展示在这里。</div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2 class="section-title">我发布的商品</h2>
+  {% if my_goods %}
+    <div class="card-grid">
+      {% for goods in my_goods %}
+        <div class="card">
+          <div class="card-title">
+            <a href="/market/{{ goods.id }}/">{{ goods.title }}</a>
+            <span class="badge {{ goods.status|badge_class:'goods' }}">{{ goods.status|badge_label:'goods' }}</span>
+          </div>
+          <div class="card-desc">{{ goods.desc }}</div>
+          <div class="card-footer">
+            <span class="price">¥{{ goods.price }}</span>
+            <span class="card-meta">{{ goods.campus.name }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><div class="title">暂无在售商品</div>发布后将展示在这里。</div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2 class="section-title">我的认领申请</h2>
+  {% if my_claims %}
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>条目</th><th>状态</th><th>申请时间</th></tr></thead>
+        <tbody>
+          {% for claim in my_claims %}
+          <tr>
+            <td><a href="/lost/{{ claim.item_id }}/">{{ claim.item.title }}</a></td>
+            <td><span class="badge {{ claim.status|badge_class:'claim' }}">{{ claim.status|badge_label:'claim' }}</span></td>
+            <td>{{ claim.create_time|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><div class="title">暂无认领申请</div></div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2 class="section-title">我的订单</h2>
+  {% if my_orders %}
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>商品</th><th>角色</th><th>金额</th><th>状态</th><th>下单时间</th></tr></thead>
+        <tbody>
+          {% for order in my_orders %}
+          <tr>
+            <td><a href="/market/{{ order.goods_id }}/">{{ order.goods.title }}</a></td>
+            <td>{% if order.buyer_id == current_user.id %}买家{% else %}卖家{% endif %}</td>
+            <td>¥{{ order.amount }}</td>
+            <td><span class="badge {{ order.status|badge_class:'order' }}">{{ order.status|badge_label:'order' }}</span></td>
+            <td>{{ order.create_time|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><div class="title">暂无订单</div></div>
+  {% endif %}
+</section>
+{% endblock %}

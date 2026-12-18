@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园失物招领与二手交易平台 · 原型</title>
+<style>
+/* ===== 基础与规范变量 ===== */
+:root{
+  --primary:#1F6F54; --primary-hover:#185944; --primary-light:#E7F2EE;
+  --bg:#F6F7F8; --card:#FFFFFF; --text:#1D2129; --text-2:#4E5969; --text-3:#86909C;
+  --line:#E5E6EB;
+  --success:#0E9F6E; --success-bg:#E6F4EE;
+  --info:#2563D8; --info-bg:#E8F0FE;
+  --warn:#D97706; --warn-bg:#FDF1E1;
+  --danger:#DC2626; --danger-bg:#FBEAEA;
+  --neutral:#6B7280; --neutral-bg:#F0F1F3;
+  --radius-card:12px; --radius-btn:8px; --radius-modal:16px;
+  --shadow:0 4px 16px rgba(29,33,41,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:22px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ===== 顶部导航 ===== */
+.nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;gap:24px;height:60px}
+.brand{font-size:18px;font-weight:600;color:var(--primary);display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{padding:8px 12px;border-radius:var(--radius-btn);color:var(--text-2)}
+.nav-links a:hover,.nav-links a.active{background:var(--primary-light);color:var(--primary)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.role-switch{display:flex;gap:4px;background:var(--bg);border-radius:var(--radius-btn);padding:3px}
+.role-switch button{border:0;background:transparent;padding:5px 10px;border-radius:6px;color:var(--text-2);font-size:12px}
+.role-switch button.active{background:var(--card);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn{border:1px solid transparent;border-radius:var(--radius-btn);padding:8px 16px;font-size:14px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--text-2)}
+.btn-text{background:none;color:var(--primary);padding:8px 8px}
+.btn-danger{background:var(--danger-bg);color:var(--danger)}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* ===== 页头横幅 ===== */
+.hero{padding:32px 0 8px}
+.hero h1{font-size:22px;font-weight:600;margin-bottom:8px}
+.hero p{color:var(--text-2);max-width:640px}
+.searchbar{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+.searchbar input,.searchbar select{height:40px;border:1px solid var(--line);border-radius:var(--radius-btn);padding:0 12px;background:#fff;color:var(--text)}
+.searchbar input{flex:1;min-width:180px}
+
+/* ===== 卡片栅格 ===== */
+.section-title{font-size:16px;font-weight:600;margin:24px 0 14px;display:flex;align-items:center;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card:hover{box-shadow:var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-title{font-size:16px;font-weight:600;line-height:24px}
+.card-desc{color:var(--text-2);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--text-3);font-size:12px;margin-top:auto}
+.card-img{height:120px;border-radius:8px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:28px}
+.price{font-size:16px;font-weight:600;color:var(--danger)}
+
+/* ===== 徽章 / 标签 ===== */
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-info{background:var(--info-bg);color:var(--info)}
+.badge-success{background:var(--success-bg);color:var(--success)}
+.badge-warn{background:var(--warn-bg);color:var(--warn)}
+.badge-danger{background:var(--danger-bg);color:var(--danger)}
+.badge-neutral{background:var(--neutral-bg);color:var(--neutral)}
+.tag{display:inline-flex;padding:2px 8px;border-radius:6px;background:var(--neutral-bg);color:var(--text-2);font-size:12px}
+
+/* ===== 列表 / 表单 ===== */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.toolbar select,.toolbar input{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:24px;max-width:720px}
+.form-row{margin-bottom:18px}
+.form-row label{display:block;font-size:14px;color:var(--text-2);margin-bottom:6px}
+.form-row label .req{color:var(--danger)}
+.form-row input,.form-row select,.form-row textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;font-family:inherit;font-size:14px;color:var(--text)}
+.form-row textarea{resize:vertical;min-height:80px}
+.form-row .err{color:var(--danger);font-size:12px;margin-top:4px}
+.form-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:8px}
+
+/* ===== 详情 ===== */
+.detail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:24px}
+.detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
+.detail-head h2{font-size:20px;font-weight:600}
+.detail-body{display:grid;grid-template-columns:1fr 280px;gap:24px}
+.detail-img{height:220px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--primary)}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;margin:12px 0}
+.kv dt{color:var(--text-3)}
+.kv dd{color:var(--text)}
+.timeline{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.timeline li{list-style:none;display:flex;justify-content:space-between;color:var(--text-2);font-size:13px;padding:6px 0}
+.side-box{border:1px solid var(--line);border-radius:12px;padding:16px}
+.side-box h4{font-size:14px;margin-bottom:10px}
+
+/* ===== 弹层 ===== */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal{background:#fff;border-radius:var(--radius-modal);box-shadow:var(--shadow);width:100%;max-width:440px;padding:24px}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:16px}
+.modal .form-row{margin-bottom:14px}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:8px}
+
+/* ===== 提示 ===== */
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:60;box-shadow:var(--shadow)}
+.empty{text-align:center;color:var(--text-3);padding:56px 0}
+.empty .ico{font-size:36px;margin-bottom:10px}
+
+/* ===== 后台 / 看板 ===== */
+.admin-tabs{display:flex;gap:8px;margin:20px 0}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:18px}
+.stat .num{font-size:22px;font-weight:600}
+.stat .lbl{color:var(--text-3);font-size:12px;margin-top:4px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card)}
+.bar{flex:1;background:var(--primary-light);border-radius:6px 6px 0 0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--primary);font-size:12px;padding-top:6px}
+.table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius-card);overflow:hidden}
+.table th,.table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.table th{color:var(--text-3);font-weight:500;background:var(--bg)}
+
+/* ===== 个人中心 ===== */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0}
+.tabs button{border:0;background:none;padding:10px 14px;color:var(--text-2);border-bottom:2px solid transparent}
+.tabs button.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+footer{margin:40px 0 24px;color:var(--text-3);font-size:12px;text-align:center}
+
+@media (max-width:1023px){.grid{grid-template-columns:repeat(2,1fr)}.detail-body{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:767px){.grid{grid-template-columns:1fr}.nav-inner{flex-wrap:wrap;height:auto;padding:10px 0}.stat-grid{grid-template-columns:1fr}.container{padding:0 16px}}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#/home">🎒 校园集市</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#/home" data-nav="home">首页</a>
+      <a href="#/lost" data-nav="lost">失物招领</a>
+      <a href="#/market" data-nav="market">二手交易</a>
+      <a href="#/admin" data-nav="admin" id="navAdmin" style="display:none">管理后台</a>
+    </nav>
+    <div class="nav-right">
+      <div class="role-switch" title="原型身份切换（走查权限可见性）">
+        <button data-role="guest">游客</button>
+        <button data-role="user" class="active">学生</button>
+        <button data-role="admin">管理员</button>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnPublish" onclick="goPublish()">发布</button>
+      <a class="btn btn-ghost btn-sm" href="#/me" id="navMe">我的</a>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="container"></main>
+
+<footer>原型演示 · 数据为模拟示例 · 对应阶段 2「界面与原型」交付物</footer>
+
+<!-- ===== 弹层容器 ===== -->
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+ * 模拟数据（内联，不依赖后端）
+ * ========================================================= */
+const state = {
+  role: 'user', // guest | user | admin
+  lost: [
+    { id:'L1', type:'失物', title:'黑色长柄雨伞', category:'衣物/雨具', desc:'周三下午在图书馆门口丢失，伞柄有一处磨损。', date:'2026-12-10', campus:'主校区', place:'图书馆东门', contact:'微信 stu01', status:'认领中', owner:'我', claims:2 },
+    { id:'L2', type:'拾获', title:'捡到一张校园卡', category:'证件', desc:'在二食堂门口拾获，卡面姓名已打码，需凭卡号认领。', date:'2026-12-11', campus:'东校区', place:'二食堂', contact:'电话 138****0001', status:'认领中', owner:'同学', claims:1 },
+    { id:'L3', type:'失物', title:' AirPods 充电盒', category:'电子', desc:'白色充电盒，无耳机，掉落在操场看台附近。', date:'2026-12-08', campus:'主校区', place:'田径场', contact:'微信 lost3', status:'已认领', owner:'我', claims:1 },
+    { id:'L4', type:'拾获', title:'一串钥匙（三把）', category:'钥匙', desc:'宿舍区快递站旁捡到，带小熊挂件。', date:'2026-12-12', campus:'南校区', place:'快递站', contact:'微信 k4', status:'认领中', owner:'同学', claims:0 },
+    { id:'L5', type:'失物', title:'灰色保温杯', category:'生活用品', desc:'保温杯印着猫咪图案，落在教学楼 B 座自习室。', date:'2026-12-09', campus:'东校区', place:'教学楼 B 座', contact:'电话 139****0005', status:'已关闭', owner:'同学', claims:0 },
+    { id:'L6', type:'拾获', title:'一本《数据结构》教材', category:'书本', desc:'考研自习室拾获，扉页有笔记。', date:'2026-12-13', campus:'主校区', place:'考研自习室', contact:'微信 book6', status:'认领中', owner:'同学', claims:1 },
+  ],
+  goods: [
+    { id:'G1', title:'九成新 机械键盘 87 键', category:'电子数码', desc:'青轴，使用半年，无坏键，配件齐全，闲置转让。', price:180, condition:'九成新', campus:'主校区', place:'宿舍区', contact:'微信 mk1', status:'待确认', owner:'我' },
+    { id:'G2', title:'高数辅导书（上下册）', category:'书本教材', desc:'大一适用，笔记少量，套装出。', price:25, condition:'七成新', campus:'东校区', place:'教学楼', contact:'微信 mk2', status:'已成交', owner:'同学' },
+    { id:'G3', title:'闲置 台灯 护眼款', category:'生活用品', desc:'三档调光，充电款，搬家出。', price:35, condition:'有使用痕迹', campus:'南校区', place:'快递站旁', contact:'微信 mk3', status:'待确认', owner:'同学' },
+    { id:'G4', title:'自行车（通勤）', category:'出行', desc:'女式单车，刹车已检修，校内代步合适。', price:120, condition:'七成新', campus:'主校区', place:'宿舍区车棚', contact:'电话 137****0004', status:'待确认', owner:'同学' },
+    { id:'G5', title:'充电宝 20000mAh', category:'电子数码', desc:'支持快充，成色如图，容量正常。', price:60, condition:'九成新', campus:'东校区', place:'二食堂', contact:'微信 mk5', status:'已成交', owner:'同学' },
+    { id:'G6', title:'羽毛球拍（双拍套装）', category:'运动器材', desc:'含拍套与两只球，挥拍正常。', price:45, condition:'有使用痕迹', campus:'主校区', place:'体育馆', contact:'微信 mk6', status:'待确认', owner:'我' },
+  ],
+  reports: [
+    { id:'R1', target:'G1 机械键盘', type:'疑似诈骗', desc:'价格明显偏低，要求脱离平台转账。', time:'2026-12-13 10:20', status:'待处理', reporter:'同学A' },
+    { id:'R2', target:'L5 灰色保温杯', type:'不实信息', desc:'条目描述与实际物品不符。', time:'2026-12-12 18:02', status:'审核中', reporter:'同学B' },
+    { id:'R3', target:'G3 护眼台灯', type:'违规物品', desc:'疑似二手违规电器。', time:'2026-12-11 09:41', status:'不成立', reporter:'同学C' },
+  ],
+  orders: [
+    { id:'O1', good:'G1 机械键盘 87 键', price:180, time:'2026-12-13 11:00', status:'待确认' },
+    { id:'O2', good:'G2 高数辅导书（上下册）', price:25, time:'2026-12-10 15:30', status:'已成交' },
+    { id:'O3', good:'G5 充电宝 20000mAh', price:60, time:'2026-12-09 20:11', status:'已成交' },
+  ],
+  claims: [
+    { id:'C1', target:'L1 黑色长柄雨伞', time:'2026-12-12 14:00', status:'待确认' },
+    { id:'C2', target:'L3 AirPods 充电盒', time:'2026-12-09 09:20', status:'已认领' },
+  ]
+};
+
+/* =========================================================
+ * 工具函数
+ * ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2200);
+}
+function statusBadge(status){
+  const map={'认领中':'badge-info','已认领':'badge-success','已关闭':'badge-neutral','已下架':'badge-danger',
+    '待确认':'badge-info','已成交':'badge-success','已取消':'badge-neutral','已关闭':'badge-danger',
+    '待处理':'badge-warn','审核中':'badge-warn','成立':'badge-success','不成立':'badge-neutral'};
+  return `<span class="badge ${map[status]||'badge-neutral'}">${esc(status)}</span>`;
+}
+function needLogin(){
+  if(state.role==='guest'){ toast('请先登录后再操作'); location.hash='#/login'; return true; }
+  return false;
+}
+
+/* =========================================================
+ * 路由
+ * ========================================================= */
+function router(){
+  const raw=(location.hash.replace('#/','')||'home');
+  const [pagePart]=raw.split('?');
+  const [page, param]=pagePart.split('/');
+  const app=$('#app');
+  // 导航高亮
+  document.querySelectorAll('#navLinks a').forEach(a=>{
+    a.classList.toggle('active', a.dataset.nav===page || (page==='market'&&a.dataset.nav==='market'));
+  });
+  $('#navAdmin').style.display = state.role==='admin' ? '' : 'none';
+
+  const views={ home:viewHome, lost:viewLost, market:viewMarket, me:viewMe, admin:viewAdmin, login:viewLogin,
+    'lost-publish':viewLostPublish, 'market-publish':viewMarketPublish };
+
+  if(page==='lost'&&param) return viewLostDetail(param);
+  if(page==='market'&&param) return viewMarketDetail(param);
+  (views[page]||viewHome)();
+}
+
+/* =========================================================
+ * 视图：首页广场
+ * ========================================================= */
+function viewHome(){
+  const recentLost=state.lost.slice(0,3), recentGoods=state.goods.slice(0,3);
+  $('#app').innerHTML=`
+    <section class="hero">
+      <h1>把「丢—找—认领」和「卖—买—成交」都收进一个系统</h1>
+      <p>发布要登记、检索能筛、认领要审批、交易要留痕、违规能举报。</p>
+      <div class="searchbar">
+        <input id="homeKw" placeholder="搜索物品标题、分类、地点…" onkeydown="if(event.key==='Enter')homeSearch()">
+        <button class="btn btn-primary" onclick="homeSearch()">搜索</button>
+      </div>
+    </section>
+    <div class="section-title"><span>最新招领</span><a class="btn-text" href="#/lost">查看全部 →</a></div>
+    <div class="grid">${recentLost.map(lostCard).join('')}</div>
+    <div class="section-title"><span>最新二手</span><a class="btn-text" href="#/market">查看全部 →</a></div>
+    <div class="grid">${recentGoods.map(goodCard).join('')}</div>`;
+}
+function homeSearch(){
+  const kw=$('#homeKw').value.trim();
+  location.hash = kw ? `#/lost?kw=${encodeURIComponent(kw)}` : '#/lost';
+}
+
+/* =========================================================
+ * 视图：招领列表
+ * ========================================================= */
+function viewLost(){
+  const kw=new URLSearchParams(location.hash.split('?')[1]||'').get('kw')||'';
+  $('#app').innerHTML=`
+    <div class="section-title"><span>失物招领</span><button class="btn btn-primary btn-sm" onclick="publishLost()">发布招领</button></div>
+    <div class="toolbar">
+      <select id="fType"><option value="">类型：全部</option><option>失物</option><option>拾获</option></select>
+      <select id="fCampus"><option value="">校区：全部</option>${[...new Set(state.lost.map(x=>x.campus))].map(c=>`<option>${c}</option>`).join('')}</select>
+      <input id="fKw" placeholder="关键字" value="${esc(kw)}">
+      <button class="btn btn-ghost btn-sm" onclick="renderLostList()">筛选</button>
+    </div>
+    <div class="grid" id="lostGrid"></div>`;
+  renderLostList();
+}
+function renderLostList(){
+  const type=$('#fType').value, campus=$('#fCampus').value, kw=$('#fKw').value.trim();
+  const list=state.lost.filter(x=>(!type||x.type===type)&&(!campus||x.campus===campus)&&(!kw||x.title.includes(kw)||x.desc.includes(kw)||x.place.includes(kw)));
+  $('#lostGrid').innerHTML = list.length ? list.map(lostCard).join('') : `<div class="empty" style="grid-column:1/-1"><div class="ico">🗂️</div>暂无符合条件的招领信息</div>`;
+}
+function lostCard(l){
+  return `<div class="card" onclick="location.hash='#/lost/${l.id}'">
+    <div class="card-top"><span class="card-title">${esc(l.title)}</span>${statusBadge(l.status)}</div>
+    <div class="card-img">🎁</div>
+    <div class="card-desc">${esc(l.desc)}</div>
+    <div class="card-meta"><span class="tag">${esc(l.category)}</span><span>📍 ${esc(l.campus)} · ${esc(l.place)}</span><span>🗓 ${esc(l.date)}</span></div>
+  </div>`;
+}
+
+/* =========================================================
+ * 视图：招领详情
+ * ========================================================= */
+function viewLostDetail(id){
+  const l=state.lost.find(x=>x.id===id);
+  if(!l){ $('#app').innerHTML=`<div class="empty">条目不存在或已下架</div>`; return; }
+  $('#app').innerHTML=`
+    <div class="detail">
+      <div class="detail-head">
+        <div><h2>${esc(l.title)}</h2><div style="margin-top:8px;display:flex;gap:8px">${statusBadge(l.status)}<span class="tag">${esc(l.type)}</span><span class="tag">${esc(l.category)}</span></div></div>
+        <button class="btn btn-ghost btn-sm" onclick="location.hash='#/lost'">返回列表</button>
+      </div>
+      <div class="detail-body">
+        <div>
+          <div class="detail-img">🎁</div>
+          <dl class="kv">
+            <dt>描述</dt><dd>${esc(l.desc)}</dd>
+            <dt>日期</dt><dd>${esc(l.date)}</dd>
+            <dt>校区</dt><dd>${esc(l.campus)}</dd>
+            <dt>地点</dt><dd>${esc(l.place)}</dd>
+            <dt>联系方式</dt><dd>${esc(l.contact)}</dd>
+            ${l.reward?`<dt>酬谢说明</dt><dd>${esc(l.reward)}</dd>`:''}
+          </dl>
+          <ul class="timeline">
+            <li><span>发布条目</span><span>${esc(l.date)} 10:00 · ${esc(l.owner)}</span></li>
+            ${l.status==='已认领'?'<li><span>完成认领</span><span>2026-12-11 16:20 · 发布人确认</span></li>':''}
+            ${l.status==='已关闭'?'<li><span>条目关闭</span><span>2026-12-09 12:00 · 发布人</span></li>':''}
+          </ul>
+        </div>
+        <div class="side-box">
+          <h4>操作</h4>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-primary" onclick="claimApply('${l.id}')">申请认领</button>
+            <button class="btn btn-ghost" onclick="openReport('${l.id}','招领条目')">举报</button>
+            ${l.owner==='我'&&(l.status==='认领中')?`<button class="btn btn-danger" onclick="closeLost('${l.id}')">关闭条目</button>`:''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+ * 视图：发布招领
+ * ========================================================= */
+function viewLostPublish(){
+  $('#app').innerHTML=`
+    <div class="section-title"><span>发布招领</span></div>
+    <form class="form" onsubmit="return submitLost(event)">
+      <div class="form-row"><label>条目类型 <span class="req">*</span></label>
+        <select id="pType"><option>失物</option><option>拾获</option></select></div>
+      <div class="form-row"><label>标题 <span class="req">*</span></label><input id="pTitle" maxlength="30" placeholder="一句话描述物品"><div class="err" id="eTitle"></div></div>
+      <div class="form-row"><label>物品分类 <span class="req">*</span></label>
+        <select id="pCategory"><option>证件</option><option>电子</option><option>钥匙</option><option>衣物/雨具</option><option>生活用品</option><option>书本</option><option>其他</option></select></div>
+      <div class="form-row"><label>描述 <span class="req">*</span></label><textarea id="pDesc" maxlength="300" placeholder="物品特征、标记、丢失/拾获经过"></textarea><div class="err" id="eDesc"></div></div>
+      <div class="form-row"><label>日期 <span class="req">*</span></label><input id="pDate" type="date" max="2026-12-14"><div class="err" id="eDate"></div></div>
+      <div class="form-row"><label>校区 <span class="req">*</span></label><select id="pCampus"><option>主校区</option><option>东校区</option><option>南校区</option></select></div>
+      <div class="form-row"><label>具体地点 <span class="req">*</span></label><input id="pPlace" maxlength="50" placeholder="如图书馆 / 宿舍区"><div class="err" id="ePlace"></div></div>
+      <div class="form-row"><label>联系方式 <span class="req">*</span></label><input id="pContact" placeholder="手机号 / 微信"><div class="err" id="eContact"></div></div>
+      <div class="form-row"><label>酬谢说明（可选）</label><input id="pReward" maxlength="100" placeholder="可选酬谢说明，不参与价格排序与检索"></div>
+      <div class="form-actions"><button type="button" class="btn btn-ghost" onclick="location.hash='#/lost'">取消</button><button type="submit" class="btn btn-primary">提交发布</button></div>
+    </form>`;
+}
+function submitLost(e){
+  e.preventDefault();
+  let ok=true;
+  const title=$('#pTitle').value.trim(), desc=$('#pDesc').value.trim(), date=$('#pDate').value,
+        place=$('#pPlace').value.trim(), contact=$('#pContact').value.trim();
+  const setErr=(id,msg)=>{ $(id).textContent=msg||''; if(msg) ok=false; };
+  setErr('#eTitle', title?'':'请填写标题');
+  setErr('#eDesc', desc?'':'请填写描述');
+  setErr('#eDate', date?'':'请选择日期');
+  setErr('#ePlace', place?'':'请填写地点');
+  setErr('#eContact', contact?'':'请填写联系方式');
+  if(!ok) return false;
+  state.lost.unshift({id:'L'+(state.lost.length+1), type:$('#pType').value, title, category:$('#pCategory').value,
+    desc, date, campus:$('#pCampus').value, place, contact, reward:$('#pReward').value.trim(), status:'认领中', owner:'我', claims:0});
+  toast('发布成功，已进入招领列表'); location.hash='#/me'; return false;
+}
+
+/* =========================================================
+ * 视图：二手列表
+ * ========================================================= */
+function viewMarket(){
+  $('#app').innerHTML=`
+    <div class="section-title"><span>二手交易</span><button class="btn btn-primary btn-sm" onclick="publishGoods()">发布商品</button></div>
+    <div class="toolbar">
+      <select id="mCampus"><option value="">校区：全部</option>${[...new Set(state.goods.map(x=>x.campus))].map(c=>`<option>${c}</option>`).join('')}</select>
+      <input id="mMin" type="number" min="0" placeholder="最低价" style="width:90px">
+      <input id="mMax" type="number" min="0" placeholder="最高价" style="width:90px">
+      <input id="mKw" placeholder="关键字">
+      <button class="btn btn-ghost btn-sm" onclick="renderGoodsList()">筛选</button>
+    </div>
+    <div class="grid" id="goodsGrid"></div>`;
+  renderGoodsList();
+}
+function renderGoodsList(){
+  const campus=$('#mCampus').value, min=+($('#mMin').value||0), max=+($('#mMax').value||Infinity), kw=$('#mKw').value.trim();
+  const list=state.goods.filter(x=>(!campus||x.campus===campus)&&x.price>=min&&x.price<=max&&(!kw||x.title.includes(kw)||x.desc.includes(kw)));
+  $('#goodsGrid').innerHTML = list.length ? list.map(goodCard).join('') : `<div class="empty" style="grid-column:1/-1"><div class="ico">🛒</div>暂无符合条件的商品</div>`;
+}
+function goodCard(g){
+  return `<div class="card" onclick="location.hash='#/market/${g.id}'">
+    <div class="card-top"><span class="card-title">${esc(g.title)}</span>${statusBadge(g.status)}</div>
+    <div class="card-img">📦</div>
+    <div class="card-desc">${esc(g.desc)}</div>
+    <div class="card-meta"><span class="price">¥${g.price}</span><span class="tag">${esc(g.category)}</span><span>📍 ${esc(g.campus)}</span></div>
+  </div>`;
+}
+
+/* =========================================================
+ * 视图：商品详情
+ * ========================================================= */
+function viewMarketDetail(id){
+  const g=state.goods.find(x=>x.id===id);
+  if(!g){ $('#app').innerHTML=`<div class="empty">商品不存在或已下架</div>`; return; }
+  const closed = g.status==='已成交'||g.status==='已关闭';
+  $('#app').innerHTML=`
+    <div class="detail">
+      <div class="detail-head">
+        <div><h2>${esc(g.title)}</h2><div style="margin-top:8px;display:flex;gap:8px;align-items:center">${statusBadge(g.status)}<span class="price">¥${g.price}</span><span class="tag">${esc(g.condition)}</span></div></div>
+        <button class="btn btn-ghost btn-sm" onclick="location.hash='#/market'">返回列表</button>
+      </div>
+      <div class="detail-body">
+        <div>
+          <div class="detail-img">📦</div>
+          <dl class="kv">
+            <dt>描述</dt><dd>${esc(g.desc)}</dd>
+            <dt>分类</dt><dd>${esc(g.category)}</dd>
+            <dt>成色</dt><dd>${esc(g.condition)}</dd>
+            <dt>校区</dt><dd>${esc(g.campus)}</dd>
+            <dt>地点</dt><dd>${esc(g.place)}</dd>
+            <dt>联系方式</dt><dd>${esc(g.contact)}</dd>
+          </dl>
+          <ul class="timeline">
+            <li><span>发布商品</span><span>${esc(g.campus)} · ${esc(g.place)}</span></li>
+            ${g.status==='已成交'?'<li><span>交易完成</span><span>2026-12-10 15:30 · 双方确认</span></li>':''}
+          </ul>
+        </div>
+        <div class="side-box">
+          <h4>操作</h4>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${closed?`<span style="color:var(--text-3);font-size:13px">该商品已${g.status==='已成交'?'成交':'关闭'}，不可下单</span>`
+              :`<button class="btn btn-primary" onclick="buyGoods('${g.id}')">我想买</button>`}
+            <button class="btn btn-ghost" onclick="openReport('${g.id}','商品')">举报</button>
+            ${g.owner==='我'&&!closed?`<button class="btn btn-danger" onclick="offShelf('${g.id}')">下架商品</button>`:''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+ * 视图：发布商品
+ * ========================================================= */
+function viewMarketPublish(){
+  $('#app').innerHTML=`
+    <div class="section-title"><span>发布二手商品</span></div>
+    <form class="form" onsubmit="return submitGoods(event)">
+      <div class="form-row"><label>标题 <span class="req">*</span></label><input id="gTitle" maxlength="30"><div class="err" id="geTitle"></div></div>
+      <div class="form-row"><label>分类 <span class="req">*</span></label><select id="gCategory"><option>电子数码</option><option>书本教材</option><option>生活用品</option><option>出行</option><option>运动器材</option><option>其他</option></select></div>
+      <div class="form-row"><label>描述 <span class="req">*</span></label><textarea id="gDesc" maxlength="300"></textarea><div class="err" id="geDesc"></div></div>
+      <div class="form-row"><label>价格（元） <span class="req">*</span></label><input id="gPrice" type="number" min="0" step="0.01"><div class="err" id="gePrice"></div></div>
+      <div class="form-row"><label>成色</label><select id="gCondition"><option>全新</option><option>九成新</option><option>七成新</option><option>有使用痕迹</option></select></div>
+      <div class="form-row"><label>校区 / 地点 <span class="req">*</span></label>
+        <div style="display:flex;gap:10px"><select id="gCampus" style="flex:1"><option>主校区</option><option>东校区</option><option>南校区</option></select><input id="gPlace" maxlength="50" placeholder="具体地点"></div>
+        <div class="err" id="gePlace"></div></div>
+      <div class="form-row"><label>联系方式 <span class="req">*</span></label><input id="gContact"><div class="err" id="geContact"></div></div>
+      <div class="form-actions"><button type="button" class="btn btn-ghost" onclick="location.hash='#/market'">取消</button><button type="submit" class="btn btn-primary">提交发布</button></div>
+    </form>`;
+}
+function submitGoods(e){
+  e.preventDefault(); let ok=true;
+  const title=$('#gTitle').value.trim(), desc=$('#gDesc').value.trim(), price=$('#gPrice').value,
+        place=$('#gPlace').value.trim(), contact=$('#gContact').value.trim();
+  const setErr=(id,msg)=>{$(id).textContent=msg||''; if(msg) ok=false;};
+  setErr('#geTitle', title?'':'请填写标题');
+  setErr('#geDesc', desc?'':'请填写描述');
+  setErr('#gePrice', (price!==''&&+price>=0)?'':'请输入合法价格');
+  setErr('#gePlace', place?'':'请填写地点');
+  setErr('#geContact', contact?'':'请填写联系方式');
+  if(!ok) return false;
+  state.goods.unshift({id:'G'+(state.goods.length+1), title, category:$('#gCategory').value, desc, price:+price,
+    condition:$('#gCondition').value, campus:$('#gCampus').value, place, contact, status:'待确认', owner:'我'});
+  toast('商品发布成功'); location.hash='#/me'; return false;
+}
+
+/* =========================================================
+ * 视图：个人中心
+ * ========================================================= */
+function viewMe(){
+  $('#app').innerHTML=`
+    <div class="section-title"><span>个人中心</span></div>
+    <div class="tabs">
+      <button class="active" data-tab="mineLost" onclick="meTab(event)">我发布的招领</button>
+      <button data-tab="mineGoods" onclick="meTab(event)">我发布的商品</button>
+      <button data-tab="claims" onclick="meTab(event)">我的认领</button>
+      <button data-tab="orders" onclick="meTab(event)">我的订单</button>
+    </div>
+    <div id="meBody"></div>`;
+  meTab({currentTarget:document.querySelector('[data-tab="mineLost"]')});
+}
+function meTab(e){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  const tab=e.currentTarget.dataset.tab, body=$('#meBody');
+  if(tab==='mineLost'){
+    const list=state.lost.filter(x=>x.owner==='我');
+    body.innerHTML=list.length?`<div class="grid">${list.map(lostCard).join('')}</div>`:emptyHtml('还没有发布招领');
+  }else if(tab==='mineGoods'){
+    const list=state.goods.filter(x=>x.owner==='我');
+    body.innerHTML=list.length?`<div class="grid">${list.map(goodCard).join('')}</div>`:emptyHtml('还没有发布商品');
+  }else if(tab==='claims'){
+    body.innerHTML=`<table class="table"><thead><tr><th>认领条目</th><th>申请时间</th><th>状态</th></tr></thead><tbody>
+      ${state.claims.map(c=>`<tr><td>${esc(c.target)}</td><td>${esc(c.time)}</td><td>${statusBadge(c.status)}</td></tr>`).join('')}</tbody></table>`;
+  }else{
+    body.innerHTML=`<table class="table"><thead><tr><th>商品</th><th>金额</th><th>下单时间</th><th>状态</th></tr></thead><tbody>
+      ${state.orders.map(o=>`<tr><td>${esc(o.good)}</td><td>¥${o.price}</td><td>${esc(o.time)}</td><td>${statusBadge(o.status)}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+function emptyHtml(text){ return `<div class="empty"><div class="ico">📭</div>${esc(text)}</div>`; }
+
+/* =========================================================
+ * 视图：管理后台（举报审核 + 看板）
+ * ========================================================= */
+function viewAdmin(){
+  $('#app').innerHTML=`
+    <div class="section-title"><span>管理后台</span></div>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${state.lost.length+state.goods.length}</div><div class="lbl">在架条目 / 商品</div></div>
+      <div class="stat"><div class="num">¥${state.orders.filter(o=>o.status==='已成交').reduce((s,o)=>s+o.price,0)}</div><div class="lbl">累计成交额</div></div>
+      <div class="stat"><div class="num">${state.reports.filter(r=>r.status==='待处理'||r.status==='审核中').length}</div><div class="lbl">待处理举报</div></div>
+      <div class="stat"><div class="num">${Math.round(state.lost.filter(x=>x.status==='已认领').length/state.lost.length*100)}%</div><div class="lbl">认领成功率</div></div>
+    </div>
+    <div class="section-title"><span>发布趋势（近 6 日）</span></div>
+    <div class="bars">${[40,65,50,80,58,72].map((h,i)=>`<div class="bar" style="height:${h}%">${6+i}日</div>`).join('')}</div>
+    <div class="section-title"><span>举报审核</span></div>
+    <table class="table">
+      <thead><tr><th>举报人</th><th>被举报对象</th><th>类型</th><th>说明</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody>${state.reports.map(r=>`
+        <tr>
+          <td>${esc(r.reporter)}</td><td>${esc(r.target)}</td><td>${esc(r.type)}</td><td>${esc(r.desc)}</td><td>${esc(r.time)}</td>
+          <td>${statusBadge(r.status)}</td>
+          <td>${(r.status==='待处理'||r.status==='审核中')?`<button class="btn btn-primary btn-sm" onclick="reviewReport('${r.id}',true)">成立</button> <button class="btn btn-ghost btn-sm" onclick="reviewReport('${r.id}',false)">不成立</button>`:'—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+function reviewReport(id, pass){
+  const r=state.reports.find(x=>x.id===id); if(!r) return;
+  r.status = pass?'成立':'不成立';
+  if(pass){ toast('已判定成立：可下架物品 / 按警告·临时封禁·永久封禁处置（留痕）'); }else{ toast('判定不成立，条目保留'); }
+  viewAdmin();
+}
+
+/* =========================================================
+ * 视图：登录（原型演示）
+ * ========================================================= */
+function viewLogin(){
+  $('#app').innerHTML=`
+    <div class="section-title"><span>登录 / 注册</span></div>
+    <form class="form" onsubmit="return doLogin(event)">
+      <div class="form-row"><label>账号昵称 <span class="req">*</span></label><input id="loginName" placeholder="测试阶段不强制实名/学号，昵称即可"></div>
+      <div class="form-row"><label>密码 <span class="req">*</span></label><input id="loginPwd" type="password" placeholder="原型演示，任意填写"></div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">登录</button></div>
+      <p style="color:var(--text-3);font-size:12px;margin-top:10px">注：原型仅模拟登录态，不连接真实账号系统；测试阶段不做实名/学号绑定（Q-02）。</p>
+    </form>`;
+}
+function doLogin(e){
+  e.preventDefault();
+  if(!$('#loginName').value.trim()){ toast('请输入账号'); return false; }
+  if(state.role==='guest') state.role='user';
+  toast('登录成功'); location.hash='#/home'; return false;
+}
+
+/* =========================================================
+ * 弹层：认领 / 下单 / 举报
+ * ========================================================= */
+function claimApply(id){
+  if(needLogin()) return;
+  openModal(`
+    <h3>申请认领</h3>
+    <div class="form-row"><label>认领说明 / 凭证 <span class="req">*</span></label><textarea id="mClaim" maxlength="300" placeholder="描述物品特征以证明归属"></textarea><div class="err" id="mErr"></div></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="submitClaim('${id}')">提交申请</button></div>`);
+}
+function submitClaim(id){
+  const v=$('#mClaim').value.trim();
+  if(!v){ $('#mErr').textContent='请填写认领说明'; return; }
+  state.claims.unshift({id:'C'+(state.claims.length+1), target:state.lost.find(x=>x.id===id).title, time:'2026-12-14 12:00', status:'待确认'});
+  closeModal(); toast('认领申请已提交，等待发布人确认');
+}
+function buyGoods(id){
+  if(needLogin()) return;
+  const g=state.goods.find(x=>x.id===id);
+  openModal(`
+    <h3>确认购买</h3>
+    <div class="kv"><dt>商品</dt><dd>${esc(g.title)}</dd><dt>价格</dt><dd class="price">¥${g.price}</dd><dt>地点</dt><dd>${esc(g.campus)} · ${esc(g.place)}</dd></div>
+    <p style="color:var(--text-3);font-size:12px;margin-top:8px">提交后生成待确认订单，卖家确认后成交。</p>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="submitOrder('${id}')">提交订单</button></div>`);
+}
+function submitOrder(id){
+  const g=state.goods.find(x=>x.id===id);
+  state.orders.unshift({id:'O'+(state.orders.length+1), good:`${g.title}`, price:g.price, time:'2026-12-14 12:00', status:'待确认'});
+  closeModal(); toast('订单已生成，等待卖家确认');
+}
+function openReport(targetId, targetType){
+  if(needLogin()) return;
+  openModal(`
+    <h3>举报${esc(targetType)}</h3>
+    <div class="form-row"><label>举报类型 <span class="req">*</span></label>
+      <select id="rType"><option>不实信息</option><option>违规物品</option><option>疑似诈骗</option><option>其他</option></select></div>
+    <div class="form-row"><label>举报说明 <span class="req">*</span></label><textarea id="rDesc" maxlength="300"></textarea><div class="err" id="rErr"></div></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-danger" onclick="submitReport('${targetId}','${esc(targetType)}')">提交举报</button></div>`);
+}
+function submitReport(id, type){
+  const desc=$('#rDesc').value.trim();
+  if(!desc){ $('#rErr').textContent='请填写举报说明'; return; }
+  state.reports.unshift({id:'R'+(state.reports.length+1), target:id+' '+type, type:$('#rType').value, desc, time:'2026-12-14 12:00', status:'待处理', reporter:'我'});
+  closeModal(); toast('举报已提交，等待后台审核');
+}
+
+/* 弹层基础 */
+function openModal(html){ $('#modalRoot').innerHTML=`<div class="mask"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+
+/* =========================================================
+ * 操作：关闭 / 下架
+ * ========================================================= */
+function closeLost(id){
+  if(!confirm('确认关闭该招领条目？关闭后他人将不可认领。')) return;
+  const l=state.lost.find(x=>x.id===id); l.status='已关闭';
+  toast('条目已关闭'); router();
+}
+function offShelf(id){
+  if(!confirm('确认下架该商品？下架后普通用户不可见。')) return;
+  const g=state.goods.find(x=>x.id===id); g.status='已关闭';
+  toast('商品已下架'); router();
+}
+
+/* =========================================================
+ * 发布入口与身份切换
+ * ========================================================= */
+function goPublish(){
+  // 按当前所在栏目跳转对应发布页
+  if(location.hash.includes('market')) publishGoods();
+  else publishLost();
+}
+function publishLost(){ if(needLogin())return; location.hash='#/lost-publish'; }
+function publishGoods(){ if(needLogin())return; location.hash='#/market-publish'; }
+
+document.querySelectorAll('.role-switch button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.role-switch button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); state.role=b.dataset.role; router();
+  });
+});
+
+/* 初始化 */
+window.addEventListener('hashchange', router);
+router();
+</script>
+</body>
+</html>

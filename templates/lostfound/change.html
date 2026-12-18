@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block title %}发布招领 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1 class="page-title">发布招领</h1>
+  <p class="page-sub">带 <span class="req">*</span> 为必填项；酬谢说明仅作说明，不参与价格排序与检索（Q-07）。</p>
+  {% if form.non_field_errors %}
+    <ul class="messages">
+      {% for e in form.non_field_errors %}<li class="error">{{ e }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post" action="/lost/publish/" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-field">
+        <label>条目类型 <span class="req">*</span></label>
+        <select name="item_type">
+          <option value="1" {% if form.item_type.value == "1" %}selected{% endif %}>失物</option>
+          <option value="2" {% if form.item_type.value == "2" %}selected{% endif %}>拾获</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>分类 <span class="req">*</span></label>
+        <select name="category">
+          {% for opt in form.category %}<option value="{{ opt.value }}" {% if opt.selected %}selected{% endif %}>{{ opt.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>标题 <span class="req">*</span></label>
+        <input type="text" name="title" maxlength="30" required value="{{ form.title.value|default:'' }}">
+        {% if form.title.errors %}<span class="field-error">{{ form.title.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field full">
+        <label>描述 / 特征 <span class="req">*</span></label>
+        <textarea name="desc" maxlength="300" required>{{ form.desc.value|default:'' }}</textarea>
+        {% if form.desc.errors %}<span class="field-error">{{ form.desc.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field">
+        <label>丢失 / 拾获日期 <span class="req">*</span></label>
+        <input type="date" name="event_date" required value="{{ form.event_date.value|default:'' }}">
+        {% if form.event_date.errors %}<span class="field-error">{{ form.event_date.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field">
+        <label>校区 <span class="req">*</span></label>
+        <select name="campus">
+          {% for opt in form.campus %}<option value="{{ opt.value }}" {% if opt.selected %}selected{% endif %}>{{ opt.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>具体地点 <span class="req">*</span></label>
+        <input type="text" name="place" maxlength="50" required value="{{ form.place.value|default:'' }}">
+        {% if form.place.errors %}<span class="field-error">{{ form.place.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field">
+        <label>联系方式 <span class="req">*</span></label>
+        <input type="text" name="contact" maxlength="50" required value="{{ form.contact.value|default:'' }}">
+        {% if form.contact.errors %}<span class="field-error">{{ form.contact.errors|join:"、" }}</span>{% endif %}
+      </div>
+      <div class="form-field full">
+        <label>酬谢说明（可选）</label>
+        <input type="text" name="reward" maxlength="100" value="{{ form.reward.value|default:'' }}">
+      </div>
+      <div class="form-field full">
+        <label>图片（可选，≤6 张）</label>
+        <input type="file" name="images" multiple accept="image/jpeg,image/png">
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/lost/">返回列表</a>
+      <button type="submit" class="btn btn-primary">发布</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

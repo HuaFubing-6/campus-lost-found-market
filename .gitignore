@@ -1,0 +1,25 @@
+# Python 缓存与字节码
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 数据库（测试阶段 SQLite；对外前切换服务端数据库）
+db.sqlite3
+db.sqlite3-journal
+
+# 本地上传媒体（运行时生成）
+media/*
+!media/.gitkeep
+
+# 静态收集产物
+staticfiles/
+
+# 日志
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}校园失物招领与二手交易平台{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">校园失物<span>招领</span> · 二手交易</a>
+      <nav class="nav-links">
+        <a href="/">首页</a>
+        <a href="/lost/">招领大厅</a>
+        <a href="/market/">二手市场</a>
+        {% if current_user %}
+          <a href="/dashboard/">数据看板</a>
+          <a href="/me/">个人中心</a>
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        {% if current_user %}
+          <span class="tag">{{ current_user.nickname }}{% if is_admin %} · 管理员{% endif %}</span>
+          <a class="btn btn-secondary btn-sm" href="/logout/">退出</a>
+        {% else %}
+          <a class="btn btn-secondary btn-sm" href="/login/">登录</a>
+          <a class="btn btn-primary btn-sm" href="/register/">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for msg in messages %}
+          <li class="{{ msg.tags|default:'info' }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

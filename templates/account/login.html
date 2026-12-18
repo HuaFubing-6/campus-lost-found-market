@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}登录 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1 class="page-title">登录</h1>
+  <p class="page-sub">登录后可发布招领、出售物品、提交认领与下单。</p>
+  {% if form.non_field_errors %}
+    <ul class="messages">
+      {% for e in form.non_field_errors %}<li class="error">{{ e }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post" action="/login/?next={{ next_url }}">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-field full">
+        <label>昵称 <span class="req">*</span></label>
+        <input type="text" name="nickname" maxlength="20" required value="{{ form.nickname.value|default:'' }}">
+      </div>
+      <div class="form-field full">
+        <label>密码 <span class="req">*</span></label>
+        <input type="password" name="password" required>
+      </div>
+      <div class="form-field full">
+        <label>图片验证码 <span class="req">*</span></label>
+        <div class="captcha-row">
+          <input type="text" name="code" maxlength="5" minlength="4" required
+                 placeholder="输入右图字符" autocomplete="off" value="{{ form.code.value|default:'' }}">
+          <img id="image-code" src="/image/code/" title="看不清？点击刷新" alt="验证码">
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/register/">注册新账号</a>
+      <button type="submit" class="btn btn-primary">登录</button>
+    </div>
+  </form>
+</div>
+<script>
+  // 点击验证码图片刷新（带时间戳避免浏览器缓存）
+  var captchaImg = document.getElementById("image-code");
+  captchaImg.addEventListener("click", function () {
+    this.src = "/image/code/?t=" + Date.now();
+  });
+</script>
+{% endblock %}

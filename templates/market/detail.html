@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+{% load badge_tags %}
+{% block title %}商品详情 · 校园失物招领与二手交易平台{% endblock %}
+{% block content %}
+{% if not goods %}
+  <div class="empty"><div class="title">该商品不存在或已下架</div>请返回列表浏览其他商品。</div>
+{% else %}
+<div class="detail-card">
+  <div class="detail-media">
+    {% if goods.images.first %}
+    <img src="{{ goods.images.first.image.url }}" alt="{{ goods.title }}">
+    {% else %}
+    <span class="detail-media-icon">📦</span>
+    {% endif %}
+  </div>
+  <div class="detail-head">
+    <div>
+      <h1 class="page-title">{{ goods.title }}</h1>
+      <p class="page-sub">{{ goods.category.name }} · {{ goods.get_condition_display }} · {{ goods.create_time|date:"Y-m-d H:i" }}</p>
+    </div>
+    <span class="badge {{ goods.status|badge_class:'goods' }}">{{ goods.status|badge_label:'goods' }}</span>
+  </div>
+
+  <div class="price" style="font-size:24px;">¥{{ goods.price }}</div>
+  <div class="detail-desc">{{ goods.desc }}</div>
+
+  <div class="detail-meta">
+    <div><b>校区：</b>{{ goods.campus.name }}</div>
+    <div><b>交易地点：</b>{{ goods.place }}</div>
+    <div><b>联系方式：</b>{{ goods.contact }}</div>
+    <div><b>成色：</b>{{ goods.get_condition_display }}</div>
+  </div>
+</div>
+
+{% if current_user and goods.owner_id == current_user.id %}
+  <section class="section">
+    <h2 class="section-title">订单记录</h2>
+    {% if goods.order_set.all %}
+      <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>买家</th><th>金额</th><th>状态</th><th>下单时间</th><th>操作</th></tr></thead>
+          <tbody>
+            {% for order in goods.order_set.all %}
+            <tr>
+              <td>{{ order.buyer.nickname }}</td>
+              <td>¥{{ order.amount }}</td>
+              <td><span class="badge {{ order.status|badge_class:'order' }}">{{ order.status|badge_label:'order' }}</span></td>
+              <td>{{ order.create_time|date:"Y-m-d H:i" }}</td>
+              <td>
+                {% if order.status == 1 %}
+                  <form method="post" action="/market/order/{{ order.id }}/confirm/" style="display:inline-flex;gap:6px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">确认成交</button>
+                  </form>
+                  <form method="post" action="/market/order/{{ order.id }}/cancel/" style="display:inline-flex;gap:6px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">取消订单</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><div class="title">暂无订单</div></div>
+    {% endif %}
+    <form method="post" action="/market/{{ goods.id }}/off-shelf/" style="margin-top:16px;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-sm">下架商品</button>
+    </form>
+  </section>
+{% elif current_user %}
+  {% if goods.status == 1 %}
+  <section class="section">
+    <div class="detail-card">
+      <h2 class="section-title">下单意向</h2>
+      <p class="page-sub">下单后等待卖家确认；平台仅撮合，不担保线下交接与钱款（Q-06）。</p>
+      <form method="post" action="/market/{{ goods.id }}/order/">
+        {% csrf_token %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">我想买</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+{% else %}
+  <p class="page-sub"><a href="/login/">登录</a>后可下单。</p>
+{% endif %}
+
+<section class="section">
+  <div class="detail-card">
+    <h2 class="section-title">流转记录</h2>
+    {% if logs %}
+    <ul class="timeline">
+      {% for log in logs %}
+      <li class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-body">
+          <div class="timeline-line">
+            <span class="timeline-action">{{ log.get_action_display }}</span>
+            <span class="timeline-meta">{{ log.operator.nickname|default:"系统" }} · {{ log.create_time|date:"Y-m-d H:i" }}</span>
+          </div>
+          {% if log.note %}<div class="timeline-note">{{ log.note }}</div>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty"><div class="title">暂无流转记录</div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="detail-card">
+    <h2 class="section-title">举报该商品</h2>
+    {% if current_user %}
+    <form method="post" action="/report/{{ 2 }}/{{ goods.id }}/">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-field">
+          <label>举报类型 <span class="req">*</span></label>
+          <select name="report_type">
+            <option value="1">不实信息</option>
+            <option value="2">违规物品</option>
+            <option value="3">疑似诈骗</option>
+            <option value="4">其他</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>联系方式（可选）</label>
+          <input type="text" name="contact" maxlength="50">
+        </div>
+        <div class="form-field full">
+          <label>举报理由 <span class="req">*</span></label>
+          <textarea name="reason" maxlength="300" required></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-secondary">提交举报</button>
+      </div>
+    </form>
+    {% else %}
+      <p class="page-sub"><a href="/login/">登录</a>后可举报。</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

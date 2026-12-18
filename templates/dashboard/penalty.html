@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block title %}用户处罚 · 后台管理{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1 class="page-title">用户处罚 / 解封</h1>
+  <p class="page-sub">当前用户：<b>{{ target.nickname }}</b>，当前状态：{{ target.get_penalty_display }}。</p>
+  {% if target.penalty_reason %}<p class="page-sub">处罚原因：{{ target.penalty_reason }}</p>{% endif %}
+  {% if target.penalty == 2 and target.expire_at %}<p class="page-sub">临时封禁至：{{ target.expire_at|date:"Y-m-d H:i" }}</p>{% endif %}
+
+  <form method="post" action="/admin/users/{{ target.id }}/penalty/">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-field">
+        <label>处罚级别 <span class="req">*</span></label>
+        <select name="level">
+          <option value="1" {% if target.penalty == 1 %}selected{% endif %}>警告</option>
+          <option value="2" {% if target.penalty == 2 %}selected{% endif %}>临时封禁</option>
+          <option value="3" {% if target.penalty == 3 %}selected{% endif %}>永久封禁</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>临时封禁天数（临时封禁时生效）</label>
+        <input type="number" name="days" min="1" max="365" value="7">
+      </div>
+      <div class="form-field full">
+        <label>处罚原因 <span class="req">*</span></label>
+        <textarea name="reason" maxlength="200" required>{{ target.penalty_reason }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" name="action" value="unblock" class="btn btn-secondary">解封</button>
+      <button type="submit" name="action" value="penalty" class="btn btn-danger">执行处罚</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
